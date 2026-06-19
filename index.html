@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TWICE GALLERY</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: auto;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+        }
+
+        /* --- Auth Forms --- */
+        .auth-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+        .auth-box {
+            background: #0a0a0a;
+            padding: min(40px, 5vw) min(30px, 4vw);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.15);
+            width: min(340px, 90%);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(255,255,255,0.08);
+        }
+        .auth-box h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            text-shadow: 0 0 12px #fff, 0 0 22px #fff;
+            font-weight: 600;
+            letter-spacing: 1px;
+            font-size: clamp(1.3rem, 3vw, 1.6rem);
+        }
+        .auth-box input, .auth-box select {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            background: #121212;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .auth-box input:focus {
+            outline: none;
+            border-color: #fff;
+            box-shadow: 0 0 8px rgba(255,255,255,0.2);
+        }
+        .auth-box button {
+            width: 100%;
+            padding: 12px;
+            background: #ffffff;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+        .auth-box button:hover {
+            background: #e0e0e0;
+            transform: translateY(-1px);
+            box-shadow: 0 0 12px rgba(255,255,255,0.15);
+        }
+        .auth-toggle {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .auth-toggle:hover {
+            color: #fff;
+        }
+        .login-options{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .remember-me{
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+        }
+        .remember-me input{
+            width: 15px;
+            height: 15px;
+        }
+        .forgot-password{
+            color: rgba(255,255,255,0.65);
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .forgot-password:hover{
+            color: white;
+        }
+
+        /* --- Profile Header + Dropdown --- */
+        .profile-header {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .profile-icon-wrapper {
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .profile-icon {
+            width: clamp(36px, 6vw, 42px);
+            height: clamp(36px, 6vw, 42px);
+            border-radius: 50%;
+            background: #1a1a1a;
+            border: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #fff;
+            overflow: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(255,255,255,0.1);
+        }
+        .profile-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-icon:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 15px rgba(255,255,255,0.25);
+        }
+        .profile-name {
+            font-size: clamp(13px, 2.5vw, 15px);
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            display: none;
+        }
+        @media (min-width: 400px) {
+            .profile-name { display: block; }
+        }
+        .profile-dropdown {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            background: #0a0a0a;
+            border: 1px solid #222;
+            border-radius: 10px;
+            width: 160px;
+            display: none;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+        }
+        .profile-dropdown.show {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+        @keyframes fadeIn {
+            from {opacity:0; transform: translateY(5px);}
+            to {opacity:1; transform: translateY(0);}
+        }
+        .profile-dropdown a {
+            display: block;
+            padding: 12px 16px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+            border-bottom: 1px solid #1a1a1a;
+        }
+        .profile-dropdown a:last-child {border: none;}
+        .profile-dropdown a:hover {
+            background: #1a1a1a;
+            padding-left: 20px;
+        }
+
+        /* ✅ TITLE */
+        .title {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: clamp(1.6rem, 5vw, 2.6rem);
+            font-weight: 700;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-align: center;
+            z-index: 999;
+            background: transparent;
+            text-shadow: 
+                0 0 10px #ffffff, 
+                0 0 20px #ffffff, 
+                0 0 30px #ffffff, 
+                0 0 40px #ffffff;
+        }
+
+        /* ✅ BACK BUTTON — ALWAYS LEFT */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: clamp(40px, 7vw, 50px);
+            height: clamp(40px, 7vw, 50px);
+            background: rgba(10,10,10,0.7);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            font-size: clamp(22px, 4vw, 28px);
+            cursor: pointer;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: white;
+            color: black;
+            transform: scale(1.1);
+        }
+
+        .content-area {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 100px 15px 50px;
+            background-color: #000000;
+            position: relative;
+        }
+
+        /* ✅ 3 BOXES PER ROW — FIXED */
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(25px, 4vw, 35px);
+            width: 100%;
+            max-width: 750px;
+            position: relative;
+        }
+        @media (max-width: 480px) {
+            .gallery-container { max-width: 320px; }
+        }
+
+        .gallery-item-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            aspect-ratio: 1/1;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: #0a0a0a;
+            transition: all 0.3s;
+        }
+        .gallery-item:hover {
+            border-color: #fff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ✅ IMAGE INSIDE — BLURRED FIRST */
+        .gallery-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(5px);
+            transition: all 0.4s ease;
+        }
+        .gallery-item:hover .gallery-icon {
+            filter: blur(0px);
+            transform: scale(1.05);
+        }
+
+        /* ✅ TITLE OUTSIDE BOX — CLEAR */
+        .box-title {
+            color: #fff;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 500;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .gallery-item.empty-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            background: #050505;
+        }
+
+        /* ✅ STORY MODAL — FOR TEXT ONLY */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            padding: 60px 15px 20px;
+            overflow-y: auto;
+        }
+        .modal-title {
+            color: #fff;
+            text-align: center;
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-shadow: 0 0 8px #fff;
+        }
+
+        .close-btn {
+            position: fixed;
+            top: 15px;
+            left: 20px;
+            width: clamp(40px, 7vw, 50px);
+            height: clamp(40px, 7vw, 50px);
+            background: rgba(10,10,10,0.7);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            font-size: clamp(22px, 4vw, 28px);
+            cursor: pointer;
+            z-index: 999999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .close-btn:hover {
+            background: white;
+            color: black;
+            transform: scale(1.1);
+        }
+
+        .story-content {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #111;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            line-height: 1.7;
+            font-size: clamp(15px, 3vw, 17px);
+            min-height: 300px;
+            white-space: pre-wrap;
+            position: relative; /* ✅ For eye icon positioning */
+        }
+
+        /* ✅ VIEW ICON — TOP RIGHT INSIDE STORY BOX */
+        .view-icon {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #ccc;
+            font-size: 14px;
+        }
+        .view-icon i {
+            font-size: 20px;
+        }
+
+        /* ✅ COMMENTS SECTION */
+        .comments-section {
+            max-width: 700px;
+            margin: 20px auto 0;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .comments-section h3 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: #ddd;
+        }
+        .comment-input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .comment-input-area input {
+            flex: 1;
+            padding: 10px 12px;
+            background: #222;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+        }
+        .comment-input-area button {
+            padding: 10px 16px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .comment-item {
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 6px;
+            border-left: 3px solid #555;
+        }
+        .comment-author {
+            font-weight: 600;
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 4px;
+        }
+        .comment-text {
+            font-size: 14px;
+            color: #eee;
+        }
+
+        /* ✅ ADMIN EDIT PANEL */
+        .admin-edit {
+            max-width: 700px;
+            margin: 15px auto;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+        .admin-edit.show { display: flex; }
+        .admin-edit input, .admin-edit textarea {
+            width: 100%;
+            padding: 10px;
+            background: #222;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .admin-edit textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        .admin-btn {
+            padding: 8px 12px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .admin-btn:hover { background: #ddd; }
+
+        #homeScreen {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            background-color: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 100px 15px 20px;
+        }
+        .home-title {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: clamp(1.6rem, 5vw, 2.5rem);
+            font-weight: bold;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 
+                0 0 10px #ffffff, 
+                0 0 20px #ffffff, 
+                0 0 30px #ffffff, 
+                0 0 40px #ffffff;
+            z-index: 10;
+        }
+
+        /* ✅ MENU — 3 BOXES PER ROW, SAME STYLE */
+        .menu-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(25px, 4vw, 35px);
+            width: 100%;
+            max-width: 750px;
+        }
+        @media (max-width: 480px) {
+            .menu-container { max-width: 320px; }
+        }
+
+        .menu-btn-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .menu-btn {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #0a0a0a;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 12px rgba(255,255,255,0.08);
+            width: 100%;
+        }
+        .menu-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(5px);
+            transition: all 0.4s ease;
+        }
+        .menu-btn:hover .menu-icon {
+            filter: blur(0px);
+            transform: scale(1.05);
+        }
+        .menu-label {
+            color: #fff;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 500;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .menu-btn:hover {
+            transform: scale(1.04);
+            border-color: white;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        #mainContent { display: none; }
+
+        /* --- ✅ PROFILE EDITOR --- */
+        .page-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 20000;
+            display: none;
+            padding: 80px 20px 20px;
+            overflow-y: auto;
+            background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+        }
+        .close-page {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 28px;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .close-page:hover { transform: scale(1.2); }
+
+        .profile-box {
+            max-width: 480px;
+            margin: 30px auto;
+            background: #0a0a0a;
+            padding: min(40px, 5vw) min(30px, 4vw);
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 0 40px rgba(255,255,255,0.05);
+        }
+        .profile-box h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 12px #fff, 0 0 20px #fff;
+            font-weight: 600;
+            letter-spacing: 1px;
+            font-size: clamp(1.5rem, 4vw, 1.8rem);
+        }
+        .form-group {
+            margin-bottom: 22px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #ccc;
+            letter-spacing: 0.5px;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px 15px;
+            background: #121212;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #fff;
+            box-shadow: 0 0 8px rgba(255,255,255,0.15);
+        }
+        .crop-preview-container {
+            width: 200px;
+            height: 200px;
+            border-radius: 8px;
+            border: 2px solid #fff;
+            margin: 15px auto;
+            overflow: hidden;
+            position: relative;
+            background: #111;
+            display: none;
+            max-width: 80%;
+        }
+        #cropPreview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .save-btn {
+            width: 100%;
+            padding: 13px;
+            background: #ffffff;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .save-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,255,255,0.1);
+        }
+
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<!-- ✅ AUTH SYSTEM -->
+<div id="authSection" class="auth-container">
+    <div id="loginBox" class="auth-box">
+        <h2>Login</h2>
+        <input type="text" id="loginUser" placeholder="Username">
+        <input type="password" id="loginPass" placeholder="Password">
+        <div class="login-options">
+            <label class="remember-me">
+                <input type="checkbox" id="saveAccount">
+                <span>Remember Me</span>
+            </label>
+            <span class="forgot-password" onclick="showForgotPass()">
+                Forgot Password?
+            </span>
+        </div>
+        <button onclick="login()">Login</button>
+        <div class="auth-toggle" onclick="showRegister()">Don't have account? Register</div>
+    </div>
+
+    <!-- ✅ NEW FORGOT PASSWORD FORM — ADDED OLD USERNAME -->
+    <div id="forgotPassBox" class="auth-box" style="display:none;">
+        <h2>Reset Account</h2>
+        <input type="text" id="oldUser" placeholder="Old Username">
+        <input type="text" id="newUser" placeholder="New Username">
+        <input type="password" id="newPass" placeholder="New Password">
+        <button onclick="resetAccount()">Restart</button>
+        <div class="auth-toggle" onclick="showLogin()">Back to Login</div>
+    </div>
+
+    <div id="registerBox" class="auth-box" style="display:none;">
+        <h2>Register</h2>
+        <input type="text" id="regUser" placeholder="Username">
+        <input type="password" id="regPass" placeholder="Password">
+        <button onclick="register()">Register</button>
+        <div class="auth-toggle" onclick="showLogin()">Already have account? Login</div>
+    </div>
+</div>
+
+<!-- ✅ PROFILE HEADER + DROPDOWN -->
+<div id="profileHeader" class="profile-header" style="display:none;">
+    <div class="profile-icon-wrapper" onclick="toggleDropdown(event)">
+        <div class="profile-icon" id="profileIconDisplay"><i class="fas fa-user"></i></div>
+        <div class="profile-name" id="profileName"></div>
+        <div class="profile-dropdown" id="profileMenu">
+            <a href="#" onclick="openPage('profilePage')"><i class="fas fa-user-edit"></i> Edit Profile</a>
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ PAGES -->
+<div id="profilePage" class="page-container">
+    <span class="close-page" onclick="closePage('profilePage')">&times;</span>
+    <div class="profile-box">
+        <h2>Edit Profile</h2>
+        <div class="form-group">
+            <label>Profile Picture</label>
+            <input type="file" id="profilePicFile" accept="image/*" onchange="previewCrop(this)">
+            <div class="crop-preview-container" id="cropContainer">
+                <img id="cropPreview" src="" alt="Crop Preview">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="editUsername" placeholder="New username">
+        </div>
+        <button class="save-btn" onclick="saveProfile()">Save Changes</button>
+    </div>
+</div>
+
+<div id="homeScreen" style="display:none;">
+    <h1 class="home-title">TWICE GALLERY</h1>
+    <!-- ✅ MENU — 3 PER ROW, IMAGES BLURRED, TITLES OUTSIDE -->
+    <div class="menu-container">
+        <div class="menu-btn-wrapper" onclick="openSet(1)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/saida.jpg" alt="">
+            </div>
+            <div class="menu-label">Saida Smut Collection</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(2)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(3)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(4)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(5)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(6)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(7)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(8)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(9)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(10)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+        <div class="menu-btn-wrapper" onclick="openSet(11)">
+            <div class="menu-btn">
+                <img class="menu-icon" src="icons/soon.jpg" alt="">
+            </div>
+            <div class="menu-label">SOON</div>
+        </div>
+    </div>
+</div>
+
+<div id="mainContent">
+
+    <h1 class="title">CLICK FOR BETTER QUALITY</h1>
+
+    <!-- ✅ SET 1 — 3x3, IMAGES BLURRED, TITLES OUTSIDE -->
+    <div id="set1" class="content-area">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item-wrapper" onclick="openStory(1)">
+                <div class="gallery-item">
+                    <img class="gallery-icon" src="icons/teacher.jpg" alt="">
+                </div>
+                <div class="box-title" id="title_1">Hot Teacher Miss Minatozaki</div>
+            </div>
+            <div class="gallery-item-wrapper" onclick="openStory(2)">
+                <div class="gallery-item">
+                    <img class="gallery-icon" src="icons/story2.jpg" alt="">
+                </div>
+                <div class="box-title" id="title_2">Title 2</div>
+            </div>
+            <div class="gallery-item-wrapper" onclick="openStory(3)">
+                <div class="gallery-item">
+                    <img class="gallery-icon" src="icons/story3.jpg" alt="">
+                </div>
+                <div class="box-title" id="title_3">Title 3</div>
+            </div>
+            <div class="gallery-item-wrapper" onclick="openStory(4)">
+                <div class="gallery-item">
+                    <img class="gallery-icon" src="icons/story4.jpg" alt="">
+                </div>
+                <div class="box-title" id="title_4">Title 4</div>
+            </div>
+            <div class="gallery-item-wrapper" onclick="openStory(5)">
+                <div class="gallery-item">
+                    <img class="gallery-icon" src="icons/story5.jpg" alt="">
+                </div>
+                <div class="box-title" id="title_5">Title 5</div>
+            </div>
+            <div class="gallery-item-wrapper" onclick="openStory(6)">
+                <div class="gallery-item">
+                    <img class="gallery-icon" src="icons/story6.jpg" alt="">
+                </div>
+                <div class="box-title" id="title_6">Title 6</div>
+            </div>
+            <div class="gallery-item-wrapper" onclick="openStory(7)">
+                <div class="gallery-item">
+                    <img class="gallery-icon" src="icons/story7.jpg" alt="">
+                </div>
+                <div class="box-title" id="title_7">Title 7</div>
+            </div>
+            <div class="gallery-item-wrapper" onclick="openStory(8)">
+                <div class="gallery-item">
+                    <img class="gallery-icon" src="icons/story8.jpg" alt="">
+                </div>
+                <div class="box-title" id="title_8">Title 8</div>
+            </div>
+            <div class="gallery-item-wrapper" onclick="openStory(9)">
+                <div class="gallery-item">
+                    <img class="gallery-icon" src="icons/story9.jpg" alt="">
+                </div>
+                <div class="box-title" id="title_9">Title 9</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ SET 2 TO 11 (SAME STYLE) -->
+    <div id="set2" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+    <div id="set3" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+    <div id="set4" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+    <div id="set5" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+    <div id="set6" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+    <div id="set7" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+    <div id="set8" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+    <div id="set9" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div classgallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+    <div id="set10" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+    <div id="set11" class="content-area" style="display:none;">
+        <button class="back-btn" onclick="backToMenu()">&times;</button>
+        <div class="gallery-container">
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+            <div class="gallery-item empty-box">Soon</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ✅ STORY MODAL + ADMIN EDIT -->
+<div id="storyModal" class="modal">
+    <span class="close-btn" onclick="closeStory()">&times;</span>
+    <div class="modal-title" id="storyModalTitle"></div>
+
+    <!-- ✅ ADMIN EDIT PANEL (ONLY VISIBLE TO ADMIN) -->
+    <div class="admin-edit" id="adminPanel">
+        <input type="text" id="editTitle" placeholder="Edit Title...">
+        <textarea id="editContent" placeholder="Write your story here..."></textarea>
+        <button class="admin-btn" onclick="saveStory()">Save Changes</button>
+    </div>
+
+    <div class="story-content" id="storyText">
+        <!-- ✅ VIEW ICON — TOP RIGHT INSIDE BOX -->
+        <div class="view-icon">
+            <i class="fas fa-eye"></i>
+            <span id="viewCount">0</span>
+        </div>
+    </div>
+
+    <!-- ✅ COMMENTS SECTION -->
+    <div class="comments-section" id="commentsSection">
+        <h3>Comments</h3>
+        <div class="comment-input-area">
+            <input type="text" id="commentText" placeholder="Write a comment...">
+            <button onclick="addComment()">Post</button>
+        </div>
+        <div class="comment-list" id="commentList"></div>
+    </div>
+</div>
+
+<script>
+let currentUser = null;
+let activeStoryId = null;
+const ADMIN_USERNAME = "admin";
+
+// ✅ STORIES DATABASE — FULL COMPLETED VERSION
+let stories = {
+    1: { 
+        title: "Hot Teacher Miss Minatozaki", 
+        content: `~Third Person Pov~
+
+Miss Minatozaki, but they knew her as Sana, at least that was the name she said she preferred for.
+
+Then there's Kim Dahyun, one of Sana's student this year. Dahyun was met first Miss Minatozaki-- I mean Sana, when she was a senior at Seoul National University and Dahyun was her Japanese teacher back then. And Dahyun knew the moment she stepped into the classroom, she had to have her. Well, Sana had a hot body built for sex.
+
+Minatozaki Sana was about twenty-seven and had supermodel looks. Standing about five foot five with long flowing silky long dark hair, but she sometimes wore wavy hair, she had curves in all the right places. She wore her shirts a bit on the rough side and she had equally tight fitting skirts that hugged her body perfectly. And Dahyun liked the way Sana brushed her hair back over her shoulder and smiled before talking.
+
+"Okay, ladies and gents," Sana called out to Dahyun's classmates. "Take a seat."
+
+As everyone shuffled for a desk, Dahyun leaned up against the chalkboard in the back of the room, watching the chaos in front of her as the students argued over the desks and chairs.
+
+Sana then looked at her, arched her eyebrow and then patted a desk near the front of the room that she sit on.
+
+"This one has your name on it," Sana remarked. Dahyun then slowly walked towards the desk and sat down. Sana then leaned forward, giving the pale girl a great view straight down her shirt. And Dahyun did her best to avert her gaze, but she couldn't.
+
+"You now have the best seat in the room," Sana nonchalantly remarked. Dahyun could smell the sweetness of her expensive prada perfume, yes she name it, which only heightened her desires.
+
+Sana paced back and forth telling them what the class would be about and her rules and expectations. Dahyun eyes then were glued to her ass and she wondered if she wore panties, a thong or perhaps nothing at all under her tight skirt.
+
+Dahyun mind wandered.
+
+The pale girl was brought back to reality when Sana tapped on her desk and asked her if she was paying attention. Which Dahyun was not, and she was caught.
+
+"I'm sorry, Miss Minatozaki," Dahyun answered, "I was day dreaming."
+
+"You need to stay focused," Sana politely warned. "Think about your girlfriend and other things outside of class, not in here." she added.
+
+"Yes ma'am," Dahyun dutifully replied.
+
+Sana went on for another twenty minutes talking about the course curriculum and expectations, and Dahyun did her best to pay attention, but it was hard for her. The bell then rang calling for the class change. As Dahyun was at the front of the class, and it took a few minutes for the classroom to empty out. And she waited before getting up from her desk.
+
+"Hold on a minute," Miss Minatozaki called out as Dahyun got up to leave.
+
+Dahyun’s heart skipped a beat. She turned around slowly, watching Sana walk around her desk and lean back against the edge, crossing her arms under her chest — pushing her breasts together in that tight white blouse.
+
+"Did you really think I didn’t notice how you were looking at me all class?" Sana asked softly, her voice dropping lower, almost a whisper. She tilted her head, a small, playful smirk forming on her lips.
+
+Dahyun froze, face turning bright red. "I… I didn’t mean to, Miss… I just—"
+
+Sana let out a soft laugh, stepping closer until she was standing right in front of Dahyun, close enough that Dahyun could feel the warmth radiating from her body.
+
+"Miss Minatozaki sounds so formal," she said, reaching out and lightly tracing a finger along Dahyun’s jawline. "Earlier you were thinking about calling me Sana… weren’t you?"
+
+Dahyun’s breath hitched. She looked up into those sparkling brown eyes, completely lost. "Yes… Sana."
+
+"Good girl," Sana purred, her hand sliding down to rest on Dahyun’s shoulder. She leaned in even closer, her lips brushing right against Dahyun’s ear. "And just so you know… I liked it. I like how much you want me."
+
+Dahyun swallowed hard, her hands trembling at her sides. "You… you do?"
+
+Sana pulled back slightly, her fingers moving down to gently trace the line of Dahyun’s neck. "Mhm. You’re not the only one who’s been looking, Dahyun. I’ve been watching you too… ever since the first day you walked into my classroom."
+
+She bit her lip, stepping back just enough to look her up and down, her eyes dark and hungry. "Stay after school today. We need to… discuss your focus. Properly."
+
+Before Dahyun could even answer, Sana turned away, smoothing down her skirt and walking back to her desk like nothing had happened.
+
+"Now go," she said, glancing over her shoulder with a wink. "Don’t be late."
+
+Dahyun walked out of the classroom in a daze, her mind racing, heart pounding so hard she thought it might burst out of her chest. She had no idea what was going to happen later… but she knew one thing for sure — she was going to be there.
+
+~ Later that day ~
+
+The final bell rang, and students rushed out of the building, laughing and chatting. Dahyun stayed seated, her leg bouncing nervously under the desk. When the room was completely empty, she stood up slowly and walked toward Sana’s desk.
+
+Sana was sitting back in her chair, legs crossed, watching her approach with that same dangerous, beautiful smile. She locked the classroom door behind Dahyun and leaned against it, arms folded.
+
+"You came," Sana said, her voice thick with desire. "I knew you would."
+
+She walked toward Dahyun, slow and deliberate, like a predator stalking its prey. When she was close enough, she reached out and pulled Dahyun flush against her body, her hands resting firmly on Dahyun’s waist.
+
+"I’ve been wanting to do this all day," Sana whispered, before crashing her lips onto Dahyun’s.
+
+It was intense, hungry, and everything Dahyun had ever dreamed of. Sana’s lips were soft but demanding, her tongue slipping past Dahyun’s lips to explore every inch of her mouth. Dahyun moaned softly, her hands gripping Sana’s shoulders for support, completely melting under her touch.
+
+Sana walked her backward until Dahyun’s legs hit the teacher’s desk. With a gentle push, she lifted Dahyun up and sat her on the edge of the desk, standing between her legs.
+
+"You have no idea how bad I’ve wanted you, Dahyun," Sana murmured, kissing her way down Dahyun’s neck, nipping lightly at the sensitive skin there. "Every time you looked at me… every time you bit your lip… it drove me crazy."
+
+"Sana…" Dahyun breathed out, her head falling back as pleasure shot through her body. "Please…"
+
+"Please what, baby?" Sana teased, her hands sliding up under Dahyun’s shirt, touching warm skin. "Tell me what you want."
+
+"I want you…" Dahyun gasped, arching into her touch. "I want all of you."
+
+Sana pulled back just enough to look into her eyes, her expression softening but still full of lust. She brushed a strand of hair away from Dahyun’s face.
+
+"Then you can have me," she said softly. "I’m yours."
+
+And as the sun set outside, casting warm golden light across the room, Miss Minatozaki showed her favorite student exactly what she had been waiting for. No longer teacher and student — just two women, finally giving in to the desire that had been burning between them for so long.`
+    },
+    2: { title: "Title 2", content: "Story content 2..." },
+    3: { title: "Title 3", content: "Story content 3..." },
+    4: { title: "Title 4", content: "Story content 4..." },
+    5: { title: "Title 5", content: "Story content 5..." },
+    6: { title: "Title 6", content: "Story content 6..." },
+    7: { title: "Title 7", content: "Story content 7..." },
+    8: { title: "Title 8", content: "Story content 8..." },
+    9: { title: "Title 9", content: "Story content 9..." }
+};
+
+// ✅ LOCAL STORAGE DATA LOAD
+let storyStats = JSON.parse(localStorage.getItem('storyStats')) || {};
+let commentsDB = JSON.parse(localStorage.getItem('commentsDB')) || {};
+
+// ✅ INITIALIZE STATS FOR NEW STORY
+function initStoryStats(id) {
+    if (!storyStats[id]) {
+        storyStats[id] = { viewed: 0 };
+    }
+    if (!commentsDB[id]) {
+        commentsDB[id] = [];
+    }
+    saveData();
+}
+
+// ✅ SAVE DATA TO LOCAL STORAGE
+function saveData() {
+    localStorage.setItem('storyStats', JSON.stringify(storyStats));
+    localStorage.setItem('commentsDB', JSON.stringify(commentsDB));
+    localStorage.setItem('stories', JSON.stringify(stories));
+}
+
+// ✅ AUTH FUNCTIONS
+function showLogin() {
+    document.getElementById('loginBox').style.display = 'block';
+    document.getElementById('registerBox').style.display = 'none';
+    document.getElementById('forgotPassBox').style.display = 'none';
+}
+function showRegister() {
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('registerBox').style.display = 'block';
+}
+function showForgotPass() {
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('forgotPassBox').style.display = 'block';
+}
+
+function register() {
+    let user = document.getElementById('regUser').value.trim();
+    let pass = document.getElementById('regPass').value.trim();
+    if (!user || !pass) return alert("Fill all fields!");
+    if (localStorage.getItem('user_' + user)) return alert("Username already exists!");
+    
+    localStorage.setItem('user_' + user, pass);
+    alert("Registered successfully!");
+    showLogin();
+}
+
+function login() {
+    let user = document.getElementById('loginUser').value.trim();
+    let pass = document.getElementById('loginPass').value.trim();
+    let saveCheck = document.getElementById('saveAccount').checked;
+
+    if (!user || !pass) return alert("Fill all fields!");
+    if (localStorage.getItem('user_' + user) !== pass) return alert("Wrong username or password!");
+
+    currentUser = user;
+    if (saveCheck) localStorage.setItem('savedUser', user);
+    else localStorage.removeItem('savedUser');
+
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('profileHeader').style.display = 'flex';
+    document.getElementById('homeScreen').style.display = 'flex';
+    document.getElementById('profileName').innerText = currentUser;
+
+    if (localStorage.getItem('profilePic_' + currentUser)) {
+        document.getElementById('profileIconDisplay').innerHTML = `<img src="${localStorage.getItem('profilePic_' + currentUser)}">`;
+    }
+}
+
+function resetAccount() {
+    let oldU = document.getElementById('oldUser').value.trim();
+    let newU = document.getElementById('newUser').value.trim();
+    let newP = document.getElementById('newPass').value.trim();
+
+    if (!oldU || !newU || !newP) return alert("Fill all fields!");
+    if (!localStorage.getItem('user_' + oldU)) return alert("Old username not found!");
+    if (localStorage.getItem('user_' + newU) && oldU !== newU) return alert("New username already taken!");
+
+    localStorage.removeItem('user_' + oldU);
+    localStorage.setItem('user_' + newU, newP);
+    let oldPic = localStorage.getItem('profilePic_' + oldU);
+    if (oldPic) {
+        localStorage.removeItem('profilePic_' + oldU);
+        localStorage.setItem('profilePic_' + newU, oldPic);
+    }
+
+    alert("Account updated! Please login again.");
+    showLogin();
+}
+
+function logout() {
+    currentUser = null;
+    document.getElementById('authSection').style.display = 'flex';
+    document.getElementById('profileHeader').style.display = 'none';
+    document.getElementById('homeScreen').style.display = 'none';
+    document.getElementById('mainContent').style.display = 'none';
+    document.getElementById('storyModal').style.display = 'none';
+}
+
+// ✅ PROFILE FUNCTIONS
+function toggleDropdown(e) {
+    e.stopPropagation();
+    let menu = document.getElementById('profileMenu');
+    menu.classList.toggle('show');
+}
+document.addEventListener('click', () => {
+    document.getElementById('profileMenu').classList.remove('show');
+});
+
+function openPage(id) {
+    document.getElementById(id).style.display = 'block';
+}
+function closePage(id) {
+    document.getElementById(id).style.display = 'none';
+}
+
+function previewCrop(input) {
+    if (input.files && input.files[0]) {
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('cropPreview').src = e.target.result;
+            document.getElementById('cropContainer').style.display = 'block';
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function saveProfile() {
+    let newName = document.getElementById('editUsername').value.trim();
+    let picSrc = document.getElementById('cropPreview').src;
+
+    if (newName && newName !== currentUser) {
+        let oldPass = localStorage.getItem('user_' + currentUser);
+        localStorage.removeItem('user_' + currentUser);
+        localStorage.setItem('user_' + newName, oldPass);
+        if (localStorage.getItem('profilePic_' + currentUser)) {
+            localStorage.removeItem('profilePic_' + currentUser);
+            localStorage.setItem('profilePic_' + newName, picSrc);
+        }
+        currentUser = newName;
+        document.getElementById('profileName').innerText = currentUser;
+    }
+    if (picSrc) {
+        localStorage.setItem('profilePic_' + currentUser, picSrc);
+        document.getElementById('profileIconDisplay').innerHTML = `<img src="${picSrc}">`;
+    }
+
+    alert("Profile saved!");
+    closePage('profilePage');
+}
+
+// ✅ NAVIGATION FUNCTIONS
+function openSet(num) {
+    document.getElementById('homeScreen').style.display = 'none';
+    document.getElementById('mainContent').style.display = 'block';
+    document.querySelectorAll('.content-area').forEach(el => el.style.display = 'none');
+    document.getElementById('set' + num).style.display = 'flex';
+}
+
+function backToMenu() {
+    document.getElementById('mainContent').style.display = 'none';
+    document.getElementById('homeScreen').style.display = 'flex';
+}
+
+// ✅ STORY FUNCTIONS
+function openStory(id) {
+    activeStoryId = id;
+    initStoryStats(id);
+
+    document.getElementById('storyModalTitle').innerText = stories[id].title;
+    document.getElementById('storyText').innerHTML = `
+        <div class="view-icon">
+            <i class="fas fa-eye"></i>
+            <span id="viewCount">${storyStats[id].viewed + 1}</span>
+        </div>
+        ${stories[id].content}
+    `;
+
+    // ✅ Count every visit / re-read
+    storyStats[id].viewed += 1;
+
+    // Admin panel
+    if (currentUser === ADMIN_USERNAME) {
+        document.getElementById('adminPanel').classList.add('show');
+        document.getElementById('editTitle').value = stories[id].title;
+        document.getElementById('editContent').value = stories[id].content;
+    } else {
+        document.getElementById('adminPanel').classList.remove('show');
+    }
+
+    // Load comments
+    let listEl = document.getElementById('commentList');
+    listEl.innerHTML = "";
+    commentsDB[id].forEach(c => {
+        let div = document.createElement('div');
+        div.className = 'comment-item';
+        div.innerHTML = `<div class="comment-author">${c.user}</div><div class="comment-text">${c.text}</div>`;
+        listEl.appendChild(div);
+    });
+
+    document.getElementById('storyModal').style.display = 'block';
+    saveData();
+}
+
+function closeStory() {
+    document.getElementById('storyModal').style.display = 'none';
+    activeStoryId = null;
+}
+
+function addComment() {
+    if (!currentUser) return alert("Login first!");
+    let txt = document.getElementById('commentText').value.trim();
+    if (!txt) return;
+
+    commentsDB[activeStoryId].push({ user: currentUser, text: txt });
+    document.getElementById('commentText').value = "";
+    openStory(activeStoryId); // refresh
+    saveData();
+}
+
+function saveStory() {
+    if (currentUser !== ADMIN_USERNAME) return;
+    stories[activeStoryId].title = document.getElementById('editTitle').value;
+    stories[activeStoryId].content = document.getElementById('editContent').value;
+    document.getElementById('storyModalTitle').innerText = stories[activeStoryId].title;
+    document.getElementById('storyText').innerText = stories[activeStoryId].content;
+    document.getElementById('title_' + activeStoryId).innerText = stories[activeStoryId].title;
+    saveData();
+    alert("Story updated!");
+}
+
+// ✅ AUTO LOGIN
+window.onload = function() {
+    let saved = localStorage.getItem('savedUser');
+    if (saved && localStorage.getItem('user_' + saved)) {
+        currentUser = saved;
+        document.getElementById('authSection').style.display = 'none';
+        document.getElementById('profileHeader').style.display = 'flex';
+        document.getElementById('homeScreen').style.display = 'flex';
+        document.getElementById('profileName').innerText = currentUser;
+        if (localStorage.getItem('profilePic_' + currentUser)) {
+            document.getElementById('profileIconDisplay').innerHTML = `<img src="${localStorage.getItem('profilePic_' + currentUser)}">`;
+        }
+    }
+    // Load saved stories
+    let savedStories = localStorage.getItem('stories');
+    if (savedStories) stories = JSON.parse(savedStories);
+};
+</script>
+
+</body>
+</html>
